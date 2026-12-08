@@ -208,7 +208,7 @@ export default function SignUpScreen() {
             )}
           </TouchableOpacity>
 
-          <Text className="mt-4 text-sm text-gray-600">
+          <Text className="mt-4  text-gray-600 font-semibold">
             Already have an account?{" "}
             <Link href="/signin">
               <Text className="font-semibold text-blue-600">Sign in</Text>

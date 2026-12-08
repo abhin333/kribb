@@ -18,7 +18,7 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: "#ffffff" },
         }}
       >
-        <Stack.Screen name="(root)/(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(root)" options={{ headerShown: false }} />
       </Stack>
     </ClerkProvider>
   );

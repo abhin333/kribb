@@ -29,7 +29,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",
-          "image": "./assets/images/krib.png",
+          "image": "./assets/images/kribb.png",
           "imageWidth": 76
         }
       ],

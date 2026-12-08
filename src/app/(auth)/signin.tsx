@@ -1,49 +1,186 @@
-import { useState } from "react";
-import { Image, ScrollView, Text, TextInput, View } from "react-native";
+import { useAuth, useSignIn } from "@clerk/expo";
+import { Link, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Image,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function AuthLayout() {
+export default function SignInScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const { signIn, errors, fetchStatus } = useSignIn();
+  const { isSignedIn } = useAuth();
+  const router = useRouter();
+
+  const isLoading = fetchStatus === "fetching";
+
+  useEffect(() => {
+    if (isSignedIn) {
+      router.replace("/(root)/(tabs)");
+    }
+  }, [isSignedIn, router]);
+
+  if (isSignedIn) {
+    return null;
+  }
+
+  const handleSignin = async () => {
+    if (!signIn || isLoading) return;
+
+    const trimmedEmail = email.trim();
+    setEmailError(null);
+    setFormError(null);
+
+    if (!trimmedEmail) {
+      setEmailError("Please enter your email address.");
+      return;
+    }
+
+    if (!trimmedEmail.includes("@")) {
+      setEmailError("Please enter a valid email address.");
+      return;
+    }
+
+    if (!password) {
+      setFormError("Please enter your password.");
+      return;
+    }
+
+    const { error } = await signIn.password({
+      identifier: trimmedEmail,
+      password,
+    });
+
+    if (error) {
+      const message = error.message || "Unable to sign in. Check your details.";
+      const lower = message.toLowerCase();
+
+      if (
+        lower.includes("account") ||
+        lower.includes("user") ||
+        lower.includes("email") ||
+        lower.includes("identifier") ||
+        lower.includes("find")
+      ) {
+        setEmailError(message);
+      } else {
+        setFormError(message);
+      }
+      return;
+    }
+
+    if (signIn.status === "complete") {
+      await signIn.finalize({
+        navigate: async ({ session }) => {
+          if (session?.currentTask) {
+            return;
+          }
+          router.replace("/(root)/(tabs)");
+        },
+      });
+    }
+  };
+
+  const clerkIdentifierError = errors?.fields?.identifier?.message || null;
+  const clerkPasswordError = errors?.fields?.password?.message || null;
+  const clerkGlobalError = errors?.global?.[0]?.message || null;
+
+  const displayedEmailError = emailError || clerkIdentifierError;
+  const displayedFormError = !displayedEmailError
+    ? formError || clerkPasswordError || clerkGlobalError
+    : null;
 
   return (
-    <>
-      <SafeAreaView>
-        <ScrollView
-          contentContainerStyle={{ flexGrow: 1 }}
-          className="bg-white"
-          keyboardShouldPersistTaps="handled"
-        >
-          <View className="flex-tify-center items-center px-6 py-12 mt-[18rem] ">
-            <Image
-              source={require("../../../assets/images/kribb.png")}
-              className="w-32 h-16 mb-8 "
-              resizeMode="contain"
-            />
-          </View>
-          <Text className="text-500 text--400 font-bold text-center">
-            Signin
+    <SafeAreaView className="flex-1 bg-white">
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1 }}
+        className="bg-white"
+        keyboardShouldPersistTaps="handled"
+      >
+        <View className="flex-1 items-center justify-center px-6 py-12">
+          <Image
+            source={require("../../../assets/images/kribb.png")}
+            className="mb-8 h-16 w-32"
+            resizeMode="contain"
+          />
+
+          <Text className="text-center text-2xl font-bold text-gray-900">
+            Log in to Your Account
           </Text>
-          <View className="flex-column gap-3 mt-3 mx-6py-3 p-5">
+
+          <View className="mt-4 w-full flex-col gap-3">
             <TextInput
-              className="flex-1  border border-gray-300 rounded-xl px-6 py-3 "
-              placeholder="enter the email"
+              className="w-full rounded-xl border border-gray-300 px-4 py-3 text-base text-gray-900"
+              placeholder="Enter the email"
               placeholderTextColor="#9CA3AF"
-              autoCapitalize="words"
-              value={""}
-              onChangeText={""}
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              value={email}
+              onChangeText={(text) => {
+                setEmail(text);
+                if (emailError) setEmailError(null);
+              }}
             />
+            {displayedEmailError && (
+              <Text className="pl-1 text-left text-sm text-red-500">
+                {displayedEmailError}
+              </Text>
+            )}
+
             <TextInput
-              className="flex-1  border border-gray-300 rounded-xl px-6 py-3 "
-              placeholder="enter the password"
+              className="mt-1 w-full rounded-xl border border-gray-300 px-4 py-3 text-base text-gray-900"
+              placeholder="Enter the password"
               placeholderTextColor="#9CA3AF"
-              autoCapitalize="words"
+              autoCapitalize="none"
+              autoComplete="password"
               secureTextEntry
-              onChangeText={""}
+              value={password}
+              onChangeText={(text) => {
+                setPassword(text);
+                if (formError) setFormError(null);
+              }}
             />
+
+            {displayedFormError && (
+              <Text className="pl-1 text-left text-sm text-red-500">
+                {displayedFormError}
+              </Text>
+            )}
           </View>
-        </ScrollView>
-      </SafeAreaView>
-    </>
+
+          <TouchableOpacity
+            className="mt-4 w-full rounded-xl bg-blue-500 p-4"
+            disabled={isLoading}
+            onPress={handleSignin}
+          >
+            {isLoading ? (
+              <ActivityIndicator color="white" />
+            ) : (
+              <Text className="text-center text-base font-bold text-white">
+                Sign in
+              </Text>
+            )}
+          </TouchableOpacity>
+
+          <Text className="mt-4 text-center font-semibold text-gray-600">
+            Don&apos;t have an account?{" "}
+            <Link href="/signup">
+              <Text className="font-semibold text-blue-500">Sign up</Text>
+            </Link>
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }

@@ -6,8 +6,8 @@ export default function RootLayout() {
 
   if (!isLoaded) return null;
 
-  if (isSignedIn) {
-    return <Redirect href={"/(root)/(tabs)"} />;
+  if (!isSignedIn) {
+    return <Redirect href="/(auth)/signin" />;
   }
   return (
     <>
