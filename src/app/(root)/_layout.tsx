@@ -1,17 +1,26 @@
 import { useAuth } from "@clerk/expo";
-import { Redirect, Slot } from "expo-router";
+import { Redirect, Slot, useSegments } from "expo-router";
+import { useUserSync } from "../../../hooks/useUserSync";
 
 export default function RootLayout() {
   const { isSignedIn, isLoaded } = useAuth();
+  const segments = useSegments();
 
-  if (!isLoaded) return null;
+  useUserSync();
 
-  if (!isSignedIn) {
+  if (!isLoaded) {
+    return null;
+  }
+
+  const inAuthGroup = segments[0] === "(auth)";
+
+  if (!isSignedIn && !inAuthGroup) {
     return <Redirect href="/(auth)/signin" />;
   }
-  return (
-    <>
-      <Slot></Slot>
-    </>
-  );
+
+  if (isSignedIn && inAuthGroup) {
+    return <Redirect href="/(root)/(tabs)" />;
+  }
+
+  return <Slot />;
 }
