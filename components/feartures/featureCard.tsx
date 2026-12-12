@@ -1,87 +1,84 @@
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import formatPrice from "../../lib/const";
 import { Property } from "../../types";
 
-export default function FeatureCard({ property }: { property: Property }) {
+export default function FeaturedCard({ property }: { property: Property }) {
   const router = useRouter();
-  const imageUri = property.images?.[0];
+  const coverImage = property.images?.[0];
+  const isSold = Boolean(property.is_sold);
 
   return (
     <TouchableOpacity
-      className="mr-2 w-72 overflow-hidden rounded-2xl bg-white"
+      onPress={() => router.push(`/(root)/property/${property.id}`)}
+      className="w-72 mr-4 rounded-3xl overflow-hidden bg-white"
       style={{
         shadowColor: "#000",
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.08,
         shadowRadius: 12,
         elevation: 4,
-        opacity: property.is_sold ? 0.65 : 1,
       }}
-      onPress={() => router.push(`/(root)/property/${property.id}`)}
     >
-      <View className="relative">
-        {imageUri ? (
+      {/* Image */}
+      <View className="relative w-full h-44 bg-gray-100">
+        {coverImage ? (
           <Image
-            source={{ uri: imageUri }}
-            className="h-44 w-72"
+            source={{ uri: coverImage }}
+            className="w-full h-44"
+            style={{ opacity: isSold ? 0.55 : 1 }}
             resizeMode="cover"
           />
         ) : (
-          <View className="h-44 w-72 items-center justify-center bg-gray-100">
+          <View className="w-full h-44 items-center justify-center">
             <Ionicons name="image-outline" size={32} color="#9CA3AF" />
           </View>
         )}
 
-        <View className="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1">
-          <Text className="text-xs font-semibold capitalize text-blue-600">
+        {/* Type Badge */}
+        <View className="absolute top-3 left-3 z-10 bg-white/90 px-3 py-1 rounded-full">
+          <Text className="text-xs font-semibold text-blue-600 capitalize">
             {property.type}
           </Text>
         </View>
 
-        {property.is_sold ? (
-          <View className="absolute top-3 right-3 rounded-full bg-red-500 px-3 py-1">
+        {/* Sold Badge */}
+        {isSold && (
+          <View className="absolute top-3 right-3 z-10 bg-red-500 px-3 py-1 rounded-full">
             <Text className="text-xs font-semibold text-white">Sold</Text>
           </View>
-        ) : null}
+        )}
       </View>
 
-      <View className="p-4">
+      {/* Info */}
+      <View className="p-4" style={{ opacity: isSold ? 0.75 : 1 }}>
         <Text
+          className="text-base font-bold text-gray-800 mb-1"
           numberOfLines={1}
-          className="mb-1 text-base font-bold text-gray-800"
         >
           {property.title}
         </Text>
 
-        <View className="mb-2 flex-row items-center gap-1">
-          <Ionicons name="location-outline" size={16} color="#6B7280" />
-          <Text numberOfLines={1} className="flex-1 text-sm text-gray-500">
+        <View className="flex-row items-center gap-1 mb-3">
+          <Ionicons name="location-outline" size={13} color="#6B7280" />
+          <Text className="text-xs text-gray-500" numberOfLines={1}>
             {property.address}, {property.city}
           </Text>
         </View>
 
         <View className="flex-row items-center justify-between">
-          <Text className="text-base font-bold text-gray-900">
+          <Text className="text-blue-600 font-bold text-base">
             {formatPrice(property.price)}
           </Text>
-
           <View className="flex-row items-center gap-3">
             <View className="flex-row items-center gap-1">
-              <MaterialCommunityIcons
-                name="bed-outline"
-                size={16}
-                color="#6B7280"
-              />
-              <Text className="text-sm font-medium text-gray-600">
-                {property.bedrooms}
-              </Text>
+              <Ionicons name="bed-outline" size={13} color="#6B7280" />
+              <Text className="text-xs text-gray-500">{property.bedrooms}</Text>
             </View>
-
             <View className="flex-row items-center gap-1">
-              <MaterialCommunityIcons name="shower" size={16} color="#6B7280" />
-              <Text className="text-sm font-medium text-gray-600">
+              <Ionicons name="water-outline" size={13} color="#6B7280" />
+              <Text className="text-xs text-gray-500">
                 {property.bathrooms}
               </Text>
             </View>

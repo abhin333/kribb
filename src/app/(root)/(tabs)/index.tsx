@@ -81,7 +81,7 @@ export default function HomeScreen() {
       </View>
 
       {/* Search Bar */}
-      <View className="mx-5 flex-row items-center rounded-full bg-gray-500 px-5 py-4">
+      <View className="mx-5 flex-row items-center  rounded-full bg-gray-500 px-5 py-4">
         <TouchableOpacity
           onPress={() => router.push("/(root)/(tabs)/search")}
           className="flex-1 flex-row items-center"
@@ -92,16 +92,16 @@ export default function HomeScreen() {
           </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
+        {/* <TouchableOpacity
           onPress={() => router.push("/(root)/(tabs)/search?openFilters=true")}
           hitSlop={8}
         >
           <Ionicons name="options-outline" size={16} color="white" />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
 
       {/* Featured Section */}
-      <View className="mb-2 mt-4 pb-3 pl-5">
+      <View className="mb-2 mt-4 pb-3 pl-5 ">
         <Text className="text-xl font-bold">Features</Text>
       </View>
 
@@ -126,7 +126,7 @@ export default function HomeScreen() {
       )}
 
       {/* Recommended Header */}
-      <Text className="px-5 pb-3 pt-6 text-xl font-bold">Recommended</Text>
+      <Text className="px-5 pb-3 pt-6  text-xl font-bold">Recommended</Text>
 
       {loading ? (
         <ActivityIndicator size="small" color="#2563EB" className="py-6" />
