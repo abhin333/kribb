@@ -1,6 +1,7 @@
 export type PropertyType = "villa" | "apartment" | "house" | "studio";
 
 export type Property = {
+  is_sold: any;
   id: string;
   title: string;
   description: string;
