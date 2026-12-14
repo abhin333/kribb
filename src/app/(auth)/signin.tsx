@@ -157,6 +157,15 @@ export default function SignInScreen() {
                 {displayedFormError}
               </Text>
             )}
+
+            <Text className="mt-4 text-start text-sm text-gray-600">
+              Forgot password !
+              <Link href="/forgot">
+                <Text className="font-semibold text-sm text-blue-500">
+                  Reset
+                </Text>
+              </Link>
+            </Text>
           </View>
 
           <TouchableOpacity
