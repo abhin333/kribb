@@ -1,4 +1,20 @@
 export type PropertyType = "villa" | "apartment" | "house" | "studio";
+export type FormState = {
+  title: string;
+  description: string;
+  price: string;
+  type: PropertyType;
+  bedrooms: number;
+  bathrooms: number;
+  areaSqft: string;
+  address: string;
+  city: string;
+  latitude: string;
+  longitude: string;
+  isFeatured: boolean;
+  images: string[];
+  localImages: string[];
+};
 
 export type Property = {
   is_sold: any;
