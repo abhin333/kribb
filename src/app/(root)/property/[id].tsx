@@ -9,6 +9,7 @@ import {
   FlatList,
   Image,
   Linking,
+  Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollView,
@@ -16,7 +17,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import ImageViewing from "react-native-image-viewing";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { useSavedProperty } from "../../../../hooks/useSavedProperty";
@@ -26,7 +26,7 @@ import { supabase } from "../../../../lib/supabase";
 import { useUserStore } from "../../../../store/userStore";
 import { Property } from "../../../../types";
 
-const { width } = Dimensions.get("window");
+const { width, height } = Dimensions.get("window");
 const ADMIN_PHONE = "919999999999"; // replace with your WhatsApp number
 
 export default function PropertyDetailScreen() {
@@ -43,6 +43,7 @@ export default function PropertyDetailScreen() {
 
   const { isSaved, saveLoading, toggleSave } = useSavedProperty(id ?? "");
   const authSupabase = useSupabase();
+  console.log("is admin", isAdmin);
 
   useEffect(() => {
     fetchProperty();
@@ -119,6 +120,12 @@ export default function PropertyDetailScreen() {
     );
   }
 
+  const images: string[] = Array.isArray(property.images)
+    ? property.images
+    : [];
+  const safeInitialIndex =
+    images.length > 0 ? Math.min(activeIndex, images.length - 1) : 0;
+
   const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${
     property.longitude - 0.003
   }%2C${property.latitude - 0.003}%2C${property.longitude + 0.003}%2C${
@@ -138,10 +145,16 @@ export default function PropertyDetailScreen() {
         <View>
           <View style={{ opacity: property.is_sold ? 0.5 : 1 }}>
             <FlatList
-              data={property.images}
+              data={images}
               keyExtractor={(_, i) => i.toString()}
-              renderItem={({ item }) => (
-                <TouchableOpacity onPress={() => setImageViewerVisible(true)}>
+              renderItem={({ item, index }) => (
+                <TouchableOpacity
+                  activeOpacity={0.95}
+                  onPress={() => {
+                    setActiveIndex(index);
+                    setImageViewerVisible(true);
+                  }}
+                >
                   <Image
                     source={{ uri: item }}
                     style={{ width, height: 300 }}
@@ -158,16 +171,18 @@ export default function PropertyDetailScreen() {
           </View>
 
           {/* Image count badge */}
-          <View className="absolute bottom-3 right-4 bg-black/50 px-3 py-1 rounded-full">
-            <Text className="text-white text-xs font-medium">
-              {activeIndex + 1}/{property.images.length}
-            </Text>
-          </View>
+          {images.length > 0 && (
+            <View className="absolute bottom-3 right-4 bg-black/50 px-3 py-1 rounded-full">
+              <Text className="text-white text-xs font-medium">
+                {activeIndex + 1}/{images.length}
+              </Text>
+            </View>
+          )}
 
           {/* Dot indicators */}
-          {property.images.length > 1 && (
+          {images.length > 1 && (
             <View className="absolute bottom-3 left-0 right-0 flex-row justify-center gap-1">
-              {property.images.map((_: any, i: Key | null | undefined) => (
+              {images.map((_: string, i: Key | null | undefined) => (
                 <View
                   key={i}
                   className={`h-1.5 rounded-full ${
@@ -358,13 +373,78 @@ export default function PropertyDetailScreen() {
         </View>
       </ScrollView>
 
-      {/* Image Viewer */}
-      <ImageViewing
-        images={property.images.map((uri: any) => ({ uri }))}
-        imageIndex={activeIndex}
+      {/* Full-Screen Image Viewer Modal */}
+      <Modal
         visible={imageViewerVisible}
+        transparent
+        animationType="fade"
         onRequestClose={() => setImageViewerVisible(false)}
-      />
+      >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: "rgba(0,0,0,0.95)",
+            justifyContent: "center",
+          }}
+        >
+          <SafeAreaView
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              zIndex: 10,
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+              paddingHorizontal: 20,
+              paddingTop: 12,
+            }}
+          >
+            <Text style={{ color: "#fff", fontSize: 14, fontWeight: "600" }}>
+              {images.length > 0 ? `${activeIndex + 1} / ${images.length}` : ""}
+            </Text>
+            <TouchableOpacity
+              onPress={() => setImageViewerVisible(false)}
+              style={{ padding: 8 }}
+            >
+              <Ionicons name="close" size={28} color="#fff" />
+            </TouchableOpacity>
+          </SafeAreaView>
+
+          <FlatList
+            data={images}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            initialScrollIndex={safeInitialIndex}
+            getItemLayout={(_, index) => ({
+              length: width,
+              offset: width * index,
+              index,
+            })}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            keyExtractor={(_, i) => `modal-${i}`}
+            renderItem={({ item }) => (
+              <View
+                style={{
+                  width,
+                  height,
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
+                <Image
+                  source={{ uri: item }}
+                  style={{ width, height: height * 0.75 }}
+                  resizeMode="contain"
+                />
+              </View>
+            )}
+          />
+        </View>
+      </Modal>
     </View>
   );
 }
