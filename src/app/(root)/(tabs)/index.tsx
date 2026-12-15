@@ -104,7 +104,6 @@ export default function HomeScreen() {
       <View className="mb-2 mt-4 pb-3 pl-5 ">
         <Text className="text-xl font-bold">Features</Text>
       </View>
-
       {loading ? (
         <ActivityIndicator size="small" color="#2563EB" className="py-10" />
       ) : (
@@ -114,6 +113,7 @@ export default function HomeScreen() {
           renderItem={({ item }) => <FeatureCard property={item} />}
           showsHorizontalScrollIndicator={false}
           horizontal
+          style={{ paddingBottom: 3 }}
           contentContainerStyle={{ paddingHorizontal: 20 }}
           ListEmptyComponent={
             <View className="py-5">
